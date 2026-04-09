@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cseansible
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cseansible
+  template:
+    metadata:
+      labels:
+        app: cseansible
+    spec:
+      containers:
+      - name: csespringboot-container
+        image: iamshyam1911/cseansible:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8085
