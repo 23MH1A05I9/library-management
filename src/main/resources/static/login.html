@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Library Management System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Source Sans 3', Arial, sans-serif;
+            min-height: 100vh;
+            background: #0d2b1f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-decor {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-decor span {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .bg-decor span:nth-child(1) {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+            top: -150px; right: -100px;
+        }
+
+        .bg-decor span:nth-child(2) {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(45,106,79,0.18) 0%, transparent 70%);
+            bottom: -100px; left: -100px;
+        }
+
+        .bg-decor span:nth-child(3) {
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+            top: 50%; left: 10%;
+        }
+
+        .login-wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+        }
+
+        .login-header {
+            background: linear-gradient(160deg, #1a4a32 0%, #0d2b1f 100%);
+            padding: 40px 36px 50px;
+            text-align: center;
+            position: relative;
+        }
+
+        .login-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px; left: 0; right: 0;
+            height: 40px;
+            background: #fff;
+            border-radius: 50% 50% 0 0 / 40px 40px 0 0;
+        }
+
+        .logo-ring {
+            width: 72px; height: 72px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #c9a84c, #f0d080);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 8px 24px rgba(201,168,76,0.35);
+        }
+
+        .login-header h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .login-body {
+            padding: 36px 36px 36px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7a7a6e;
+            margin-bottom: 8px;
+        }
+
+        .field-wrap {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            opacity: 0.5;
+        }
+
+        .field-wrap input {
+            width: 100%;
+            padding: 13px 14px 13px 42px;
+            border: 1.5px solid #e8e3d8;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #1a1a1a;
+            background: #faf8f3;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field-wrap input:focus {
+            border-color: #2d6a4f;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.12);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2d6a4f, #1a4a32);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            margin-top: 4px;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(135deg, #1a4a32, #0d2b1f);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(13,43,31,0.3);
+        }
+
+        .login-btn:active { transform: translateY(0); }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .alert.error {
+            background: #fdecea;
+            color: #c0392b;
+            border: 1px solid rgba(192,57,43,0.2);
+        }
+
+        .alert.success {
+            background: #d8f3dc;
+            color: #1a4a32;
+            border: 1px solid rgba(45,106,79,0.2);
+        }
+
+        .login-footer {
+            margin-top: 20px;
+            text-align: center;
+            padding: 14px;
+            background: #faf8f3;
+            border-radius: 10px;
+            border: 1px dashed #e0dbd0;
+        }
+
+        .login-footer p {
+            font-size: 12px;
+            color: #7a7a6e;
+        }
+
+        .login-footer strong {
+            color: #1a4a32;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e8e3d8;
+        }
+
+        .divider span {
+            font-size: 11px;
+            color: #aaa;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+<div class="bg-decor">
+    <span></span><span></span><span></span>
+</div>
+
+<div class="login-wrap">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-ring">📚</div>
+            <h1>Library Management System</h1>
+            <p>Admin Portal</p>
+        </div>
+
+        <div class="login-body">
+            <div id="alertMsg"></div>
+
+            <label class="field-label">Email Address</label>
+            <div class="field-wrap">
+                <span class="field-icon">✉</span>
+                <input type="email" id="email" placeholder="admin@library.com" value="admin@library.com">
+            </div>
+
+            <label class="field-label">Password</label>
+            <div class="field-wrap">
+                <span class="field-icon">🔒</span>
+                <input type="password" id="password" placeholder="Enter password" value="admin123">
+            </div>
+
+            <button class="login-btn" id="loginBtn" onclick="login()">Sign In →</button>
+
+            <div class="login-footer" style="margin-top:20px">
+                <p>Default: <strong>admin@library.com</strong> / <strong>admin123</strong></p>
+                <p style="margin-top:4px;font-size:11px;color:#aaa">First time? Click below to create default admin</p>
+                <button onclick="seedAdmin()" style="margin-top:8px;padding:6px 16px;background:#1a4a32;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit">
+                    Create Default Admin
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function login() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const btn = document.getElementById('loginBtn');
+
+    if (!email || !password) {
+        showAlert('Please enter email and password', 'error'); return;
+    }
+
+    btn.textContent = 'Signing in...';
+    btn.disabled = true;
+
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+            sessionStorage.setItem('loggedIn', 'true');
+            sessionStorage.setItem('adminName', data.name || 'Admin');
+            showAlert('✓ Login successful! Redirecting...', 'success');
+            setTimeout(() => window.location.href = 'dashboard.html', 800);
+        } else {
+            showAlert('⚠ ' + data.message, 'error');
+            btn.textContent = 'Sign In →';
+            btn.disabled = false;
+        }
+    } catch(e) {
+        showAlert('⚠ Server error. Is Spring Boot running?', 'error');
+        btn.textContent = 'Sign In →';
+        btn.disabled = false;
+    }
+}
+
+async function seedAdmin() {
+    try {
+        const res = await fetch('/api/auth/seed', { method: 'POST' });
+        const data = await res.json();
+        showAlert('✓ ' + data.message, 'success');
+    } catch(e) {
+        showAlert('⚠ Error creating admin', 'error');
+    }
+}
+
+function showAlert(msg, type) {
+    document.getElementById('alertMsg').innerHTML =
+        `<div class="alert ${type}">${msg}</div>`;
+}
+
+document.addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>

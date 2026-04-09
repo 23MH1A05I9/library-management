@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard – Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">📚</div>
+        <h2>Library MS</h2>
+        <p>Management System</p>
+    </div>
+    <nav>
+        <div class="nav-label">Main Menu</div>
+        <a href="dashboard.html" class="active"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="books.html"><span class="nav-icon">📖</span> Books</a>
+        <a href="members.html"><span class="nav-icon">👥</span> Members</a>
+        <div class="nav-label">Transactions</div>
+        <a href="borrow.html"><span class="nav-icon">📤</span> Borrow Book</a>
+        <a href="return.html"><span class="nav-icon">📥</span> Return Book</a>
+        <a href="overdue.html"><span class="nav-icon">⚠</span> Overdue</a>
+        <div class="nav-label">Settings</div> <a href="admins.html"><span class="nav-icon">🔐</span> Admins</a>
+    </nav>
+    <div class="sidebar-footer">© 2025 Library MS</div>
+</div>
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Dashboard</h1>
+            <p>Welcome back, Administrator</p>
+        </div>
+        <div class="topbar-right">
+            <span class="admin-badge">● Admin</span>
+        </div>
+    </div>
+    <div class="content">
+        <div class="cards">
+            <div class="card card-books">
+                <div class="card-icon">📚</div>
+                <h3>Total Books</h3>
+                <p id="totalBooks">—</p>
+            </div>
+            <div class="card card-members">
+                <div class="card-icon">👥</div>
+                <h3>Total Members</h3>
+                <p id="totalMembers">—</p>
+            </div>
+            <div class="card card-borrowed">
+                <div class="card-icon">📤</div>
+                <h3>Borrowed Books</h3>
+                <p id="borrowedBooks">—</p>
+            </div>
+            <div class="card card-overdue">
+                <div class="card-icon">⚠</div>
+                <h3>Overdue Books</h3>
+                <p id="overdueBooks">—</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+if (!sessionStorage.getItem('loggedIn')) window.location.href = 'login.html';
+async function loadStats() {
+    try {
+        const [books, members, stats] = await Promise.all([
+            fetch('/api/books/count').then(r => r.json()),
+            fetch('/api/members/count').then(r => r.json()),
+            fetch('/api/borrow/stats').then(r => r.json())
+        ]);
+        document.getElementById('totalBooks').textContent = books;
+        document.getElementById('totalMembers').textContent = members;
+        document.getElementById('borrowedBooks').textContent = stats.borrowed;
+        document.getElementById('overdueBooks').textContent = stats.overdue;
+    } catch(e) { console.error(e); }
+}
+loadStats();
+</script>
+</body>
+</html>

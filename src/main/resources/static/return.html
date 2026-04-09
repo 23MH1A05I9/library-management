@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Return Book – Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">📚</div>
+        <h2>Library MS</h2>
+        <p>Management System</p>
+    </div>
+    <nav>
+        <div class="nav-label">Main Menu</div>
+        <a href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="books.html"><span class="nav-icon">📖</span> Books</a>
+        <a href="members.html"><span class="nav-icon">👥</span> Members</a>
+        <div class="nav-label">Transactions</div>
+        <a href="borrow.html"><span class="nav-icon">📤</span> Borrow Book</a>
+        <a href="return.html" class="active"><span class="nav-icon">📥</span> Return Book</a>
+        <a href="overdue.html"><span class="nav-icon">⚠</span> Overdue</a>
+        <div class="nav-label">Settings</div> <a href="admins.html"><span class="nav-icon">🔐</span> Admins</a>
+    </nav>
+    <div class="sidebar-footer">© 2025 Library MS</div>
+</div>
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Return a Book</h1>
+            <p>Process book returns and calculate fines</p>
+        </div>
+    </div>
+    <div class="content">
+        <div id="alertMsg" style="margin-bottom:16px"></div>
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Active Borrows — Click Return to process</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Book Title</th>
+                        <th>ISBN</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="returnTable">
+                    <tr><td colspan="6"><div class="empty-state"><p>No active borrows</p></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+if (!sessionStorage.getItem('loggedIn')) window.location.href = 'login.html';
+
+async function loadBorrowed() {
+    const records = await fetch('/api/borrow/active').then(r => r.json());
+    const tbody = document.getElementById('returnTable');
+    if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>No books currently borrowed ✓</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = records.map(r => `
+        <tr>
+            <td>
+                <div style="font-weight:500;color:var(--green-dark)">${r.memberName}</div>
+                <div style="font-size:12px;color:var(--text-muted)">${r.memberId}</div>
+            </td>
+            <td style="font-weight:500">${r.bookTitle}</td>
+            <td>${r.bookIsbn}</td>
+            <td>${r.borrowDate}</td>
+            <td style="color:var(--red);font-weight:600">${r.dueDate}</td>
+            <td>
+                <button class="btn btn-warning btn-sm" onclick="returnBook('${r.id}')">
+                    📥 Return
+                </button>
+            </td>
+        </tr>`).join('');
+}
+
+async function returnBook(id) {
+    const res = await fetch(`/api/borrow/return/${id}`, { method: 'PUT' });
+    if (res.ok) {
+        const record = await res.json();
+        let msg = '✓ Book returned successfully!';
+        if (record.fine > 0) msg += `  Fine charged: ₹${record.fine}`;
+        document.getElementById('alertMsg').innerHTML = `<div class="alert success">${msg}</div>`;
+        setTimeout(() => document.getElementById('alertMsg').innerHTML = '', 4000);
+        loadBorrowed();
+    }
+}
+
+loadBorrowed();
+</script>
+</body>
+</html>

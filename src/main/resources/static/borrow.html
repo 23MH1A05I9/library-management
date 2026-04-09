@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Borrow Book – Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">📚</div>
+        <h2>Library MS</h2>
+        <p>Management System</p>
+    </div>
+    <nav>
+        <div class="nav-label">Main Menu</div>
+        <a href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="books.html"><span class="nav-icon">📖</span> Books</a>
+        <a href="members.html"><span class="nav-icon">👥</span> Members</a>
+        <div class="nav-label">Transactions</div>
+        <a href="borrow.html" class="active"><span class="nav-icon">📤</span> Borrow Book</a>
+        <a href="return.html"><span class="nav-icon">📥</span> Return Book</a>
+        <a href="overdue.html"><span class="nav-icon">⚠</span> Overdue</a>
+        <div class="nav-label">Settings</div> <a href="admins.html"><span class="nav-icon">🔐</span> Admins</a>
+    </nav>
+    <div class="sidebar-footer">© 2025 Library MS</div>
+</div>
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Borrow a Book</h1>
+            <p>Issue books to registered members</p>
+        </div>
+    </div>
+    <div class="content">
+        <div class="borrow-form">
+            <h3>📤 Issue Book to Member</h3>
+            <div id="alertMsg"></div>
+            <div class="form-group">
+                <label>Member ID</label>
+                <input id="memberId" placeholder="e.g. M001">
+            </div>
+            <div class="form-group">
+                <label>Book ISBN</label>
+                <input id="bookIsbn" placeholder="e.g. 4536">
+            </div>
+            <button class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;justify-content:center" onclick="borrowBook()">
+                Issue Book →
+            </button>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Currently Borrowed Books</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member ID</th>
+                        <th>Member Name</th>
+                        <th>Book ISBN</th>
+                        <th>Book Title</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+                <tbody id="borrowTable">
+                    <tr><td colspan="6"><div class="empty-state"><p>No active borrows</p></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+if (!sessionStorage.getItem('loggedIn')) window.location.href = 'login.html';
+
+async function loadBorrowed() {
+    const records = await fetch('/api/borrow/active').then(r => r.json());
+    const tbody = document.getElementById('borrowTable');
+    if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>No books currently borrowed</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = records.map(r => `
+        <tr>
+            <td><span style="background:var(--green-pale);color:var(--green-soft);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700">${r.memberId}</span></td>
+            <td style="font-weight:500">${r.memberName}</td>
+            <td>${r.bookIsbn}</td>
+            <td style="color:var(--green-dark);font-weight:500">${r.bookTitle}</td>
+            <td>${r.borrowDate}</td>
+            <td style="color:var(--red);font-weight:600">${r.dueDate}</td>
+        </tr>`).join('');
+}
+
+async function borrowBook() {
+    const memberId = document.getElementById('memberId').value.trim();
+    const bookIsbn = document.getElementById('bookIsbn').value.trim();
+    if (!memberId || !bookIsbn) { showAlert('Please fill all fields!', 'error'); return; }
+    try {
+        const res = await fetch('/api/borrow', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ memberId, bookIsbn })
+        });
+        if (res.ok) {
+            showAlert('✓ Book issued successfully!', 'success');
+            document.getElementById('memberId').value = '';
+            document.getElementById('bookIsbn').value = '';
+            loadBorrowed();
+        } else {
+            const err = await res.text();
+            showAlert('⚠ ' + (err || 'Error issuing book'), 'error');
+        }
+    } catch(e) { showAlert('⚠ Server error', 'error'); }
+}
+
+function showAlert(msg, type) {
+    document.getElementById('alertMsg').innerHTML = `<div class="alert ${type}">${msg}</div>`;
+    setTimeout(() => document.getElementById('alertMsg').innerHTML = '', 3500);
+}
+
+loadBorrowed();
+</script>
+</body>
+</html>

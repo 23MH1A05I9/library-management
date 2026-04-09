@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Books – Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">📚</div>
+        <h2>Library MS</h2>
+        <p>Management System</p>
+    </div>
+    <nav>
+        <div class="nav-label">Main Menu</div>
+        <a href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="books.html" class="active"><span class="nav-icon">📖</span> Books</a>
+        <a href="members.html"><span class="nav-icon">👥</span> Members</a>
+        <div class="nav-label">Transactions</div>
+        <a href="borrow.html"><span class="nav-icon">📤</span> Borrow Book</a>
+        <a href="return.html"><span class="nav-icon">📥</span> Return Book</a>
+        <a href="overdue.html"><span class="nav-icon">⚠</span> Overdue</a>
+        <div class="nav-label">Settings</div> <a href="admins.html"><span class="nav-icon">🔐</span> Admins</a>
+    </nav>
+    <div class="sidebar-footer">© 2025 Library MS</div>
+</div>
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Books Management</h1>
+            <p>Add, edit and manage your book collection</p>
+        </div>
+        <div class="topbar-right">
+            <button class="btn btn-gold" onclick="openAdd()">+ Add New Book</button>
+        </div>
+    </div>
+    <div class="content">
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Book Collection</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ISBN</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Available</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="booksTable">
+                    <tr><td colspan="8"><div class="empty-state"><p>Loading books...</p></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-box">
+        <div class="modal-top">
+            <h3 id="modalTitle">Add New Book</h3>
+            <p>Fill in the book details below</p>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="bookId">
+            <div class="form-group">
+                <label>ISBN Number</label>
+                <input id="isbn" placeholder="e.g. 4536">
+            </div>
+            <div class="form-group">
+                <label>Book Title</label>
+                <input id="title" placeholder="Enter book title">
+            </div>
+            <div class="form-group">
+                <label>Author Name</label>
+                <input id="author" placeholder="Enter author name">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="category">
+                    <option>Programming</option>
+                    <option>Science</option>
+                    <option>Mathematics</option>
+                    <option>History</option>
+                    <option>Fiction</option>
+                    <option>Biography</option>
+                </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                <div class="form-group">
+                    <label>Total Copies</label>
+                    <input id="totalCopies" type="number" placeholder="5" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Available</label>
+                    <input id="availableCopies" type="number" placeholder="5" min="0">
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-danger btn-sm" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveBook()">Save Book</button>
+        </div>
+    </div>
+</div>
+
+<script>
+if (!sessionStorage.getItem('loggedIn')) window.location.href = 'login.html';
+
+async function loadBooks() {
+    const books = await fetch('/api/books').then(r => r.json());
+    const tbody = document.getElementById('booksTable');
+    if (books.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>No books found. Add your first book!</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = books.map(b => `
+        <tr>
+            <td><strong>${b.isbn}</strong></td>
+            <td style="font-weight:500;color:var(--green-dark)">${b.title}</td>
+            <td>${b.author}</td>
+            <td><span style="background:var(--gold-pale);color:#7a5c00;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">${b.category}</span></td>
+            <td><span class="badge badge-${b.status}">${b.status}</span></td>
+            <td>${b.totalCopies}</td>
+            <td style="font-weight:600;color:var(--green-soft)">${b.availableCopies}</td>
+            <td style="display:flex;gap:8px;padding:10px 20px">
+                <button class="btn btn-primary btn-sm" onclick='editBook(${JSON.stringify(b)})'>Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteBook('${b.id}')">Delete</button>
+            </td>
+        </tr>`).join('');
+}
+
+function openAdd() {
+    document.getElementById('modalTitle').textContent = 'Add New Book';
+    document.getElementById('bookId').value = '';
+    ['isbn','title','author','totalCopies','availableCopies'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('modal').classList.add('active');
+}
+
+function editBook(b) {
+    document.getElementById('modalTitle').textContent = 'Edit Book';
+    document.getElementById('bookId').value = b.id;
+    document.getElementById('isbn').value = b.isbn;
+    document.getElementById('title').value = b.title;
+    document.getElementById('author').value = b.author;
+    document.getElementById('category').value = b.category;
+    document.getElementById('totalCopies').value = b.totalCopies;
+    document.getElementById('availableCopies').value = b.availableCopies;
+    document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+
+async function saveBook() {
+    const id = document.getElementById('bookId').value;
+    const book = {
+        isbn: document.getElementById('isbn').value,
+        title: document.getElementById('title').value,
+        author: document.getElementById('author').value,
+        category: document.getElementById('category').value,
+        totalCopies: parseInt(document.getElementById('totalCopies').value),
+        availableCopies: parseInt(document.getElementById('availableCopies').value)
+    };
+    if (id) {
+        await fetch(`/api/books/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(book) });
+    } else {
+        await fetch('/api/books', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(book) });
+    }
+    closeModal();
+    loadBooks();
+}
+
+async function deleteBook(id) {
+    if (confirm('Delete this book permanently?')) {
+        await fetch(`/api/books/${id}`, { method: 'DELETE' });
+        loadBooks();
+    }
+}
+
+loadBooks();
+</script>
+</body>
+</html>
